@@ -13,6 +13,11 @@ Le regole sotto nascono da bug concreti emersi solo in produzione o in review pe
 - Se il test passa al primo colpo prima di toccare il codice produttivo, è probabilmente un test sbagliato — verificare l'assertion.
 - Pattern tipico mancato: un bug di configurazione del cache (es. cache store "no-op" in test) sarebbe emerso in locale durante un test red-first, invece di emergere in produzione.
 
+## Regole architetturali e di verifica
+
+- **Derivati sempre dal backend:** medie, stipendi di riferimento, limiti, aggregati e riepiloghi si calcolano nel backend e arrivano al frontend già pronti nel JSON. Il frontend li mostra, non li ricalcola.
+- **No retest per edit non funzionali:** se una modifica tocca solo commenti, whitespace o formattazione (nessuna logica, import o flusso di controllo), non rieseguire la suite: basta il diff a video.
+
 ## Localizzare il codice con precisione (tool semantici)
 
 Per trovare la funzione/endpoint sotto test, i suoi call-site e i side-effect da asserire, se il progetto ha un tool LSP-based (es. **serena**) preferire le query a livello di simbolo alla lettura di interi file:
@@ -133,4 +138,5 @@ EOF
 - "Aggiungerò il test plan dopo nella PR description".
 - Saltare il test plan manuale perché "tanto la feature funziona, l'ho provata al volo".
 - Eseguire i test manuali prima di aprire la PR.
+- Rieseguire la suite completa dopo edit di soli commenti o formattazione: non può cambiare comportamento, il diff basta.
 - Rinominare o spostare un simbolo senza prima mappare tutti i suoi riferimenti (a LSP caldo via `find_referencing_symbols`, altrimenti via `search_for_pattern`).

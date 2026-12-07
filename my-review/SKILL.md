@@ -14,6 +14,11 @@ Quando si comunica all'utente cosa è disponibile (endpoint, comandi, funzionali
 - L'utente può aver deployato un feature branch senza mergiarlo: lo stato del deploy non si deduce dallo stato della PR.
 - Se non sei certo di quale ref l'utente sta guardando, chiedi (`git branch --show-current`, `git log -1 --oneline`).
 
+## Cause radice: verificare l'inferenza portante
+
+- Prima di presentare una causa radice, nominare l'inferenza su cui poggia e chiedersi se è stata verificata o assunta. Se non è verificabile, dirlo esplicitamente invece di esporla come fatto.
+- Le misure raccolte e accantonate come "secondarie" meritano un secondo sguardo quando la teoria principale ha bisogno di un'assunzione non verificata per stare in piedi: spesso puntano già alla causa vera.
+
 ## Test manuale come parte di "done"
 
 I test automatici passanti **non** sono sufficienti per chiudere una storia.

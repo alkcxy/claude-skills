@@ -59,3 +59,4 @@ Claude Code loads a skill when its `description` matches the user's intent, or w
 | `my-review` | Closing a story/PR — manual test, branch-accurate description, workaround documentation, non-paternalistic output |
 | `my-validate` | Fact-checking an argumentative text — 5-phase process: claim inventory, fact verification, evidence coherence, logical flow, steelmanning with 🟢/🟡/🔴 classification |
 | `my-agentic-docs` | Setting up or auditing AI context files (`AGENTS.md`/`CLAUDE.md`) — symlink pattern, per-area scoping, drift detection, cross-account context isolation |
+| `my-retro` | Capturing user corrections into persistent project memory and turning them into skill updates via branch + PR on this repo |
