@@ -18,6 +18,15 @@ Le regole sotto nascono da bug concreti emersi solo in produzione o in review pe
 - **Derivati sempre dal backend:** medie, stipendi di riferimento, limiti, aggregati e riepiloghi si calcolano nel backend e arrivano al frontend già pronti nel JSON. Il frontend li mostra, non li ricalcola.
 - **No retest per edit non funzionali:** se una modifica tocca solo commenti, whitespace o formattazione (nessuna logica, import o flusso di controllo), non rieseguire la suite: basta il diff a video.
 
+## Ambiente docker: un solo stack, mai duplicati
+
+- Si usa sempre lo stack locale di default del progetto (quello che risponde a `docker ps`); non si creano **mai** stack compose extra (project name dedicati, porte alternative) per testare o servire un worktree. Quando l'utente dice "lo stack di test" intende quello locale.
+- Solo plugin `docker compose`, mai il binario `docker-compose`.
+- Il container monta la root del progetto (es. `/bilancio`), quindi ogni worktree è dentro il container come `<mount>/.worktrees/<story>`. Testare lì:
+  - Rails: `docker compose exec web bash -c 'cd <mount>/.worktrees/<story> && bin/rails test <file>'`
+  - JS: `docker compose exec web bash -c 'cd <mount>/.worktrees/<story> && <mount>/node_modules/.bin/vitest run <file>'` (chiamare il binario dal volume node_modules condiviso, niente symlink)
+- Per *servire* un worktree dallo stack attivo (app su localhost:3000): override del solo bind mount del servizio `web` + `up -d web`; per tornare alla root, `up -d` senza override.
+
 ## Localizzare il codice con precisione (tool semantici)
 
 Per trovare la funzione/endpoint sotto test, i suoi call-site e i side-effect da asserire, se il progetto ha un tool LSP-based (es. **serena**) preferire le query a livello di simbolo alla lettura di interi file:

@@ -32,10 +32,7 @@ Le regole sotto evitano i fallimenti più tipici della fase di planning: assunzi
 - Molti progetti supportano più modalità (es. container vs runtime nativo, opzioni A/B nel README). Verificare quale è disponibile *prima* di eseguire qualsiasi comando.
 - Comandi tipici di verifica: `which <toolchain>`, `docker ps`, lettura della sezione setup del README.
 - Evita tentativi a vuoto: un controllo costa secondi, un comando lanciato sull'ambiente sbagliato può sporcare lo stato del progetto.
-- **Docker: un solo stack locale, mai duplicati.** Non creare mai stack compose aggiuntivi (project name dedicati, porte alternative) per testare o servire un worktree: si usa sempre lo stack locale di default del progetto (quello che risponde a `docker ps`, es. `bilanciofamiliare-web-1`/`db-1`). Quando l'utente dice "lo stack di test" intende quello locale.
-- Su questo Mac esiste solo il plugin: usare `docker compose`, mai il binario `docker-compose`.
-- Il container monta la root del progetto (es. `/bilancio`), quindi ogni worktree è dentro il container come `<mount>/.worktrees/<story>`: testare lì con `docker compose exec web bash -c 'cd <mount>/.worktrees/<story> && bin/rails test ...'` (per i test JS chiamare il binario dal volume node_modules condiviso, niente symlink).
-- Per *servire* un worktree dallo stack attivo: override del solo bind mount del servizio `web` + `up -d web`; per tornare alla root, `up -d` senza override.
+- **Docker: un solo stack locale, mai duplicati.** Non creare mai stack compose aggiuntivi (project name dedicati, porte alternative): si usa sempre lo stack locale di default del progetto (quello che risponde a `docker ps`). Quando l'utente dice "lo stack di test" intende quello locale. Su questo Mac esiste solo il plugin `docker compose`, mai il binario `docker-compose`. I comandi operativi per testare e servire i worktree dentro quello stack sono in `my-tdd`.
 
 ### 3. Controllare la config del framework prima di aggiungere dipendenze
 
