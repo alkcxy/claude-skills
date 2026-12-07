@@ -1,6 +1,6 @@
 ---
 name: my-review
-description: Usare prima di considerare una storia/PR "done", quando si riepiloga lo stato al utente, quando si descrivono gli endpoint/funzionalità disponibili, oppure per orchestrare l'intero ciclo di una storia (my-plan → my-tdd → review → my-retro → my-release dopo merge). Forza la verifica manuale, l'allineamento tra descrizione e codice reale del branch, la documentazione dei workaround temporanei e un tono non paternalistico.
+description: Usare prima di considerare una storia/PR "done", quando si riepiloga lo stato al utente, quando si descrivono gli endpoint/funzionalità disponibili, e per la review avversativa con subagents specializzati (idiomaticità, duplicazioni, linter/convenzioni, copertura test). Forza la verifica manuale, l'allineamento tra descrizione e codice reale del branch, la documentazione dei workaround temporanei e un tono non paternalistico.
 ---
 
 # Review — chiudere una storia senza tradire la realtà
@@ -83,32 +83,39 @@ Se la storia è mergiata su `master`/`main` e serve una release, usa la skill `m
 - Trailing summary con avvertimenti non richiesti.
 - Chiedere conferma per azioni già esplicitamente autorizzate dall'utente.
 
-# Pipeline completa — orchestrare l'intero ciclo di una storia
+# Review avversativa con subagents specializzati
 
-Quando l'utente chiede di portare una storia dall'inizio alla release, usa questa
-skill come orchestratore, caricando le altre skill nell'ordine e **senza chiedere
-permesso a ogni step** (sono azioni reversibili o già autorizzate). Un'unica
-domanda finale, solo se resta un blocco che solo l'utente può sciogliere.
+Quando l'utente chiede una "review avversativa" di una storia, PR o branch,
+prova a rompere il diff con quattro controlli paralleli fatti da subagents
+dedicati. Non chiedere permessi intermedi: esegui e riporta.
 
-Ordine delle fasi:
+## 1. Prepara il contesto
 
-1. **my-plan** — branch da master aggiornato, issue letta, ambiente verificato,
-   prerequisiti, piano salvato in `docs/piano-<storia>.md` senza commit.
-2. **my-tdd** — test rossi prima del codice, implementazione, copertura
-   non-happy + cross-user sugli endpoint, push del branch e PR con test plan
-   nel body, test plan manuale eseguito dopo la PR.
-3. **review** — carica `my-adversarial-review` (4 subagents in parallelo sul
-   diff: idiomaticità del linguaggio, duplicazioni, linter/convenzioni,
-   copertura test senza duplicati; report unico per severità), poi applica
-   questa skill `my-review` (allineamento descrizione PR ↔ codice del branch,
-   test manuali con output, workaround in PR).
-4. **my-retro** — registra subito in memoria persistente fatti verificati e
-   correzioni (un file per fatto + riga in MEMORY.md); se emergono miglioramenti
-   alle skill, PR su questo repo.
-5. **my-release, solo alla conferma dell'utente che il merge è avvenuto** — mai
-   fare merge da soli: il merge lo decide ed esegue l'utente. Alla sua conferma,
-   carica `my-release`: tag semver + GitHub release in autonomia.
+- Base: `git merge-base HEAD origin/master` (o il base della PR indicata). Diff: `git diff <base>...HEAD`.
+- Salva il diff in uno file dello scratchpad, così ogni subagent lo legge dal path.
+- Leggi l'AGENTS.md del progetto e passa il path ai subagents: le convenzioni si leggono dal progetto, mai hardcoded.
 
-Report finale unico: stato di ogni fase, finding della review per severità,
-test manuali con output, voci di memoria aggiunte e — se il merge è confermato —
-tag e release creati.
+## 2. Spawna i quattro subagents in parallelo
+
+Usa `tools.agents` (via `run_typescript`) per lanciare 4 child agent in parallelo, poi `wait` per raccoglierli. Ogni child riceve: path del diff, path dell'AGENTS.md, il suo ruolo, e deve restituire un report in questo formato:
+
+```
+SEVERITY (blocker|major|minor|nit)
+FILE:LINEA
+COSA: descrizione del problema
+PERCHÉ ROMPE: impatto concreto
+FIX SUGGERITO: cosa cambiare
+```
+
+I ruoli:
+
+1. **idiomatics** — verifica che il diff rispetti le forme idiomatiche del linguaggio e del framework del progetto (Ruby/Rails idiomatico, Vue 3 `<script setup>` + TS tipizzato, no `any` gratuito). Solo cose vere, con file:linea.
+2. **duplication** — cerca duplicazioni introdotte o lasciate nel diff: logica ripetuta, copy-paste, codice che andrebbe estratto in metodo/componente/service. file:linea per ogni istanza.
+3. **linter-conventions** — esegui i linter del progetto nel suo ambiente reale (leggi AGENTS.md: di solito docker compose exec) e controlla le convenzioni del framework. Raccogli tutti i failure, non fermarti al primo.
+4. **test-coverage** — i test del diff coprono happy path E non-happy (status code, content-type, body di errore, side-effect) E cross-user sugli endpoint con dati per-utente? Ci sono test duplicati o che non asseriscono nulla di nuovo?
+
+## 3. Sintetizza
+
+- Deduplica i 4 report (stesso finding da più agenti → tieni il più severo), ordina per severità.
+- Report unico: tabella severity | file:linea | problema | fix, poi verdetto: "PRONTA" oppure "N blocker, M major".
+- Se un subagent è bloccato (es. linter assente), dillo nel report.
