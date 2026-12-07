@@ -71,6 +71,10 @@ Quando si riporta all'utente la chiusura di una storia, includere:
 
 Nessuna delle voci sopra va omessa per brevità. Se una non si applica, scrivere esplicitamente "n/a perché ..." invece di saltarla.
 
+## Release dopo il merge
+
+Se la storia è mergiata su `master`/`main` e serve una release, usa la skill `my-release`: tag semver annotato + GitHub release con changelog nel body. Se il merge è già avvenuto si procede in autonomia; si rimanda solo se l'utente chiede esplicitamente di rimandare la versione a un prossimo merge.
+
 ## Anti-pattern da evitare
 
 - "I test passano, è pronto" senza aver eseguito un test manuale.
