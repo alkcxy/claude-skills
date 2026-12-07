@@ -15,17 +15,16 @@ Le regole sotto nascono da bug concreti emersi solo in produzione o in review pe
 
 ## Regole architetturali e di verifica
 
-- **Derivati sempre dal backend:** medie, stipendi di riferimento, limiti, aggregati e riepiloghi si calcolano nel backend e arrivano al frontend già pronti nel JSON. Il frontend li mostra, non li ricalcola.
+- **Derivati/aggregati solo dal backend (vincolo utente in memoria di progetto, non assunto):** il backend manda nel JSON i valori già calcolati; il frontend li mostra, non li ricalcola.
 - **No retest per edit non funzionali:** se una modifica tocca solo commenti, whitespace o formattazione (nessuna logica, import o flusso di controllo), non rieseguire la suite: basta il diff a video.
 
 ## Ambiente docker: un solo stack, mai duplicati
 
 - Si usa sempre lo stack locale di default del progetto (quello che risponde a `docker ps`); non si creano **mai** stack compose extra (project name dedicati, porte alternative) per testare o servire un worktree. Quando l'utente dice "lo stack di test" intende quello locale.
-- Solo plugin `docker compose`, mai il binario `docker-compose`.
-- Il container monta la root del progetto (es. `/bilancio`), quindi ogni worktree è dentro il container come `<mount>/.worktrees/<story>`. Testare lì:
-  - Rails: `docker compose exec web bash -c 'cd <mount>/.worktrees/<story> && bin/rails test <file>'`
-  - JS: `docker compose exec web bash -c 'cd <mount>/.worktrees/<story> && <mount>/node_modules/.bin/vitest run <file>'` (chiamare il binario dal volume node_modules condiviso, niente symlink)
-- Per *servire* un worktree dallo stack attivo (app su localhost:3000): override del solo bind mount del servizio `web` + `up -d web`; per tornare alla root, `up -d` senza override.
+- Il comando compose (plugin o binario) e la struttura dei worktree si leggono dal progetto (AGENTS.md/README), non si assumono.
+- Il container monta la root del progetto in un path: si legge con `docker inspect <container-web> --format '{{range .Mounts}}{{if eq .Type "bind"}}{{.Destination}}{{end}}{{end}}'`, non si assume. Se il progetto usa worktree in `<root>/.worktrees/<story>`, dentro il container sono `<mount>/.worktrees/<story>`.
+- Testare il worktree dentro lo stack attivo con il comando test del progetto, es.: `docker compose exec <svc> bash -c 'cd <mount>/.worktrees/<story> && <comando test del progetto>'`. Se il progetto monta `node_modules` (o equivalente) come volume condiviso, chiamare i binari da lì senza symlink.
+- **Il worktree in lavorazione va SEMPRE montato sullo stack attivo**: override del solo bind mount del servizio app (path assoluto del worktree) + `up -d <svc>`, così il container attivo serve la storia corrente, non la root né un branch vecchio. A storia finita si torna alla root con `up -d` senza override.
 
 ## Localizzare il codice con precisione (tool semantici)
 
