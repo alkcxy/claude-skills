@@ -115,7 +115,7 @@ Prima di considerare l'implementazione "done":
 
 ## Creare la PR
 
-Dopo che i test automatici passano, push del branch e apertura della PR:
+La PR è parte del "done", non un extra opzionale: senza PR aperta il lavoro non è reviewabile né mergiabile, e la storia resta appesa. Dopo che i test automatici passano, push del branch e apertura della PR (sempre, non "dopo"):
 
 ```bash
 git push -u origin <branch>
@@ -147,5 +147,6 @@ EOF
 - "Aggiungerò il test plan dopo nella PR description".
 - Saltare il test plan manuale perché "tanto la feature funziona, l'ho provata al volo".
 - Eseguire i test manuali prima di aprire la PR.
+- Fermarsi ai test verdi senza push e PR: la storia non è chiusa finché la PR non esiste.
 - Rieseguire la suite completa dopo edit di soli commenti o formattazione: non può cambiare comportamento, il diff basta.
 - Rinominare o spostare un simbolo senza prima mappare tutti i suoi riferimenti (a LSP caldo via `find_referencing_symbols`, altrimenti via `search_for_pattern`).
