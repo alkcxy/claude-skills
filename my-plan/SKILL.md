@@ -32,7 +32,7 @@ Le regole sotto evitano i fallimenti più tipici della fase di planning: assunzi
 - Molti progetti supportano più modalità (es. container vs runtime nativo, opzioni A/B nel README). Verificare quale è disponibile *prima* di eseguire qualsiasi comando.
 - Comandi tipici di verifica: `which <toolchain>`, `docker ps`, lettura della sezione setup del README.
 - Evita tentativi a vuoto: un controllo costa secondi, un comando lanciato sull'ambiente sbagliato può sporcare lo stato del progetto.
-- **Docker: un solo stack locale, mai duplicati.** Non creare mai stack compose aggiuntivi (project name dedicati, porte alternative): si usa sempre lo stack locale di default del progetto (quello che risponde a `docker ps`). Quando l'utente dice "lo stack di test" intende quello locale. Il comando compose e la struttura dei worktree si leggono dal progetto (AGENTS.md/README), non si assumono. I comandi operativi per testare e servire i worktree dentro quello stack sono in `my-tdd`.
+- **Docker: un solo stack locale, mai duplicati.** Non creare mai stack compose aggiuntivi (project name dedicati, porte alternative): si usa sempre lo stack locale di default del progetto (quello che risponde a `docker ps`). Quando l'utente dice "lo stack di test" intende quello locale. Il comando compose e la struttura dei worktree si leggono dal progetto (AGENTS.md/README), non si assumono. Il worktree in lavorazione va sempre montato sullo stack attivo (regola in `my-tdd`); i comandi per testare dentro quello stack sono in `my-tdd`.
 
 ### 3. Controllare la config del framework prima di aggiungere dipendenze
 

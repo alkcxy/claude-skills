@@ -24,7 +24,7 @@ Le regole sotto nascono da bug concreti emersi solo in produzione o in review pe
 - Il comando compose (plugin o binario) e la struttura dei worktree si leggono dal progetto (AGENTS.md/README), non si assumono.
 - Il container monta la root del progetto in un path: si legge con `docker inspect <container-web> --format '{{range .Mounts}}{{if eq .Type "bind"}}{{.Destination}}{{end}}{{end}}'`, non si assume. Se il progetto usa worktree in `<root>/.worktrees/<story>`, dentro il container sono `<mount>/.worktrees/<story>`.
 - Testare il worktree dentro lo stack attivo con il comando test del progetto, es.: `docker compose exec <svc> bash -c 'cd <mount>/.worktrees/<story> && <comando test del progetto>'`. Se il progetto monta `node_modules` (o equivalente) come volume condiviso, chiamare i binari da lì senza symlink.
-- Per *servire* un worktree dallo stack attivo: override del solo bind mount del servizio app + `up -d <svc>`; per tornare alla root, `up -d` senza override.
+- **Il worktree in lavorazione va SEMPRE montato sullo stack attivo**: override del solo bind mount del servizio app (path assoluto del worktree) + `up -d <svc>`, così il container attivo serve la storia corrente, non la root né un branch vecchio. A storia finita si torna alla root con `up -d` senza override.
 
 ## Localizzare il codice con precisione (tool semantici)
 
