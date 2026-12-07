@@ -73,7 +73,7 @@ Nessuna delle voci sopra va omessa per brevità. Se una non si applica, scrivere
 
 ## Release dopo il merge
 
-Se la storia è mergiata su `master`/`main` e l'utente chiede una release, usa la skill `my-release`: tag semver annotato + GitHub release con changelog nel body. Il push del tag e la creazione della release sono pubblicazioni esterne: solo con ok esplicito dell'utente.
+Se la storia è mergiata su `master`/`main` e serve una release, usa la skill `my-release`: tag semver annotato + GitHub release con changelog nel body. Se il merge è già avvenuto si procede in autonomia; si rimanda solo se l'utente chiede esplicitamente di rimandare la versione a un prossimo merge.
 
 ## Anti-pattern da evitare
 
