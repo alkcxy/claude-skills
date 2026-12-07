@@ -32,6 +32,7 @@ Le regole sotto evitano i fallimenti più tipici della fase di planning: assunzi
 - Molti progetti supportano più modalità (es. container vs runtime nativo, opzioni A/B nel README). Verificare quale è disponibile *prima* di eseguire qualsiasi comando.
 - Comandi tipici di verifica: `which <toolchain>`, `docker ps`, lettura della sezione setup del README.
 - Evita tentativi a vuoto: un controllo costa secondi, un comando lanciato sull'ambiente sbagliato può sporcare lo stato del progetto.
+- **Docker: un solo stack locale, mai duplicati.** Non creare mai stack compose aggiuntivi (project name dedicati, porte alternative): si usa sempre lo stack locale di default del progetto (quello che risponde a `docker ps`). Quando l'utente dice "lo stack di test" intende quello locale. Su questo Mac esiste solo il plugin `docker compose`, mai il binario `docker-compose`. I comandi operativi per testare e servire i worktree dentro quello stack sono in `my-tdd`.
 
 ### 3. Controllare la config del framework prima di aggiungere dipendenze
 
@@ -45,6 +46,7 @@ Prima di dichiarare il planning completo, elencare esplicitamente:
 - Configurazioni esterne richieste (es. ID di un'estensione, secret, env var, chiavi API).
 - Codice esistente da riutilizzare invece di duplicare. Per cercarlo, se il progetto ha un tool semantico LSP-based (es. **serena**), preferire la ricerca a livello di simbolo (`search_for_pattern`, `find_symbol` con body) a `grep` o alla lettura di interi file: restituisce firma e posizione esatte e costa molto meno contesto (~60-80% di token in meno a parità di fatti verificati). Caveat: a LSP "freddo" `find_referencing_symbols` e il primo `find_symbol` possono andare in timeout o tornare vuoti → finché l'indice non è caldo, affidarsi a `search_for_pattern` (grep semantico). Usare invece agenti di esplorazione ampi per la discovery iniziale non delimitata, dove il cold-start del LSP penalizza di più.
 - Vincoli del runtime (es. ambienti senza stato in-memory persistente, sandbox con permessi limitati).
+- Vincoli architetturali decisi dall'utente (dalla memoria di progetto): riepiloghi, medie, stipendi di riferimento, limiti e aggregati si calcolano sempre nel backend e arrivano al frontend già pronti nel JSON — mai ricalcolarli lato client.
 - Modalità di test disponibili: c'è una suite automatizzata? Se no, va previsto un test plan manuale (vedi skill `my-tdd`).
 
 ## Output del planning

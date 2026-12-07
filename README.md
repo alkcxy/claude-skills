@@ -11,6 +11,7 @@ Skill personali per [Claude Code](https://claude.com/claude-code), pensate per e
 | `review` | Prima di chiudere una storia: test manuale, allineamento descrizione/branch, documentazione dei workaround, tono non paternalistico. |
 | `validate` | Per validare/fact-checkare un testo argomentativo: inventario delle affermazioni, verifica fattuale, coerenza affermazioni-evidenze, flusso logico, analisi controfattuale (steelmanning) con classificazione 🟢/🟡/🔴. |
 | `agentic-docs` | Per impostare/audire/correggere i file di contesto per agenti AI (`AGENTS.md`/`CLAUDE.md`, varianti annidate): pattern symlink, scoping per area/progetto/account, contenuti, verifica drift, e come evitare che contesto di un altro account/dominio finisca caricato dove non serve. |
+| `retro` | Quando l'utente corregge un comportamento o dà una regola nuova, e per le retrospettive: registra le correzioni in memoria persistente (un file per fatto, indicizzato in `MEMORY.md`) e le converte in miglioramenti delle skill via branch + PR su questo repo. |
 
 Ogni skill è una directory con un `SKILL.md` dotato di frontmatter `name` + `description`. Claude Code carica la skill quando la `description` matcha l'intento dell'utente o quando si chiama esplicitamente via `/<nome-skill>` o dal tool `Skill`.
 
