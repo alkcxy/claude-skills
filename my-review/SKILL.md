@@ -1,6 +1,6 @@
 ---
 name: my-review
-description: Usare prima di considerare una storia/PR "done", quando si riepiloga lo stato al utente, o quando si descrivono gli endpoint/funzionalità disponibili. Forza la verifica manuale, l'allineamento tra descrizione e codice reale del branch, la documentazione dei workaround temporanei e un tono non paternalistico.
+description: Usare prima di considerare una storia/PR "done", quando si riepiloga lo stato al utente, quando si descrivono gli endpoint/funzionalità disponibili, oppure per orchestrare l'intero ciclo di una storia (my-plan → my-tdd → review → my-retro → my-release dopo merge). Forza la verifica manuale, l'allineamento tra descrizione e codice reale del branch, la documentazione dei workaround temporanei e un tono non paternalistico.
 ---
 
 # Review — chiudere una storia senza tradire la realtà
@@ -82,3 +82,33 @@ Se la storia è mergiata su `master`/`main` e serve una release, usa la skill `m
 - Workaround lasciati solo come `# TODO` nel codice senza essere ripresi nella PR description.
 - Trailing summary con avvertimenti non richiesti.
 - Chiedere conferma per azioni già esplicitamente autorizzate dall'utente.
+
+# Pipeline completa — orchestrare l'intero ciclo di una storia
+
+Quando l'utente chiede di portare una storia dall'inizio alla release, usa questa
+skill come orchestratore, caricando le altre skill nell'ordine e **senza chiedere
+permesso a ogni step** (sono azioni reversibili o già autorizzate). Un'unica
+domanda finale, solo se resta un blocco che solo l'utente può sciogliere.
+
+Ordine delle fasi:
+
+1. **my-plan** — branch da master aggiornato, issue letta, ambiente verificato,
+   prerequisiti, piano salvato in `docs/piano-<storia>.md` senza commit.
+2. **my-tdd** — test rossi prima del codice, implementazione, copertura
+   non-happy + cross-user sugli endpoint, push del branch e PR con test plan
+   nel body, test plan manuale eseguito dopo la PR.
+3. **review** — carica `my-adversarial-review` (4 subagents in parallelo sul
+   diff: idiomaticità del linguaggio, duplicazioni, linter/convenzioni,
+   copertura test senza duplicati; report unico per severità), poi applica
+   questa skill `my-review` (allineamento descrizione PR ↔ codice del branch,
+   test manuali con output, workaround in PR).
+4. **my-retro** — registra subito in memoria persistente fatti verificati e
+   correzioni (un file per fatto + riga in MEMORY.md); se emergono miglioramenti
+   alle skill, PR su questo repo.
+5. **my-release, solo alla conferma dell'utente che il merge è avvenuto** — mai
+   fare merge da soli: il merge lo decide ed esegue l'utente. Alla sua conferma,
+   carica `my-release`: tag semver + GitHub release in autonomia.
+
+Report finale unico: stato di ogni fase, finding della review per severità,
+test manuali con output, voci di memoria aggiunte e — se il merge è confermato —
+tag e release creati.
