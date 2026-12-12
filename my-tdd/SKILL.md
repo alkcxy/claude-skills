@@ -24,7 +24,17 @@ Le regole sotto nascono da bug concreti emersi solo in produzione o in review pe
 - Il comando compose (plugin o binario) e la struttura dei worktree si leggono dal progetto (AGENTS.md/README), non si assumono.
 - Il container monta la root del progetto in un path: si legge con `docker inspect <container-web> --format '{{range .Mounts}}{{if eq .Type "bind"}}{{.Destination}}{{end}}{{end}}'`, non si assume. Se il progetto usa worktree in `<root>/.worktrees/<story>`, dentro il container sono `<mount>/.worktrees/<story>`.
 - Testare il worktree dentro lo stack attivo con il comando test del progetto, es.: `docker compose exec <svc> bash -c 'cd <mount>/.worktrees/<story> && <comando test del progetto>'`. Se il progetto monta `node_modules` (o equivalente) come volume condiviso, chiamare i binari da lì senza symlink.
-- **Il worktree in lavorazione va SEMPRE montato sullo stack attivo**: override del solo bind mount del servizio app (path assoluto del worktree) + `up -d <svc>`, così il container attivo serve la storia corrente, non la root né un branch vecchio. A storia finita si torna alla root con `up -d` senza override.
+- **Il worktree in lavorazione va SEMPRE montato sullo stack attivo, appena inizia la storia** (subito dopo la sua creazione nello step 0 di my-plan), senza aspettare che l'utente lo chieda: così la UI della storia è visibile nel browser sul container attivo per tutta la durata del lavoro, non solo ai test. Tecnica: file override con il solo bind mount del servizio app sostituito dal path assoluto del worktree (i volumi named restano), poi `up -d <svc>`; es. per un progetto con root montata in `/bilancio`:
+  ```bash
+  # <root>/.worktrees/wt-override.yml (non committare):
+  # services:
+  #   web:
+  #     volumes:
+  #       - /path/assoluto/.worktrees/<story>:/bilancio
+  #       - node_modules:/bilancio/node_modules   # i volumi named restano identici
+  docker compose -f docker-compose.yml -f .worktrees/wt-override.yml up -d web
+  ```
+  Verificare con `docker inspect <container-web>` che il bind mount punta al worktree. A storia finita si torna alla root con `up -d` senza override.
 
 ## Localizzare il codice con precisione (tool semantici)
 
