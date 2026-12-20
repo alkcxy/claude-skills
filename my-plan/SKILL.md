@@ -20,6 +20,7 @@ Le regole sotto evitano i fallimenti più tipici della fase di planning: assunzi
 - Non creare il branch da un branch di una storia precedente, anche se ci si trova già lì: il punto di partenza deve essere sempre master/main sincronizzato con origin.
 - Questo va fatto **prima** di leggere l'issue, prima di toccare qualsiasi file.
 - **Anti-pattern critico:** non eseguire prima l'investigazione sul codice e poi lo step 0 alla fine. Il codice da investigare deve essere quello del branch aggiornato, non quello di un branch precedente. Step 0 prima, investigazione dopo.
+- **Se il progetto usa worktree per storia** (lo dice AGENTS.md/README, es. `.worktrees/<story>/`): creare qui il worktree del branch e montarlo subito sullo stack docker attivo — la regola operativa e i comandi sono in my-tdd ("Ambiente docker"), che lo richiede appena inizia la storia, senza che l'utente lo debba chiedere.
 
 ### 1. Leggere l'issue, non solo l'ADR
 
