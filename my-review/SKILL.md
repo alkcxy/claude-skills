@@ -119,3 +119,13 @@ I ruoli:
 - Deduplica i 4 report (stesso finding da più agenti → tieni il più severo), ordina per severità.
 - Report unico: tabella severity | file:linea | problema | fix, poi verdetto: "PRONTA" oppure "N blocker, M major".
 - Se un subagent è bloccato (es. linter assente), dillo nel report.
+
+## 4. Finding fuori ambito: follow-up o inclusione su richiesta
+
+I finding emersi dalla review che non appartengono all'argomento della storia corrente (es. duplicazioni pre-esistenti in file vicini) si propongono **di default come issue di follow-up separate**, senza toccarli nella PR corrente.
+
+Se l'utente chiede **esplicitamente** di includerli nella PR corrente (es. "fallo in questa PR"), esegui senza riproporre la regola "una issue, un argomento": la deroga esplicita dell'utente vince sulla regola standing. In quel caso:
+
+- fai un commit separato per il lavoro aggiuntivo, sulla stessa PR;
+- aggiorna il body della PR perché descriva anche il lavoro aggiunto (descrizione allineata al codice del branch);
+- registra la deroga in memoria persistente (`metadata.type: feedback`), perché è una preferenza dell'utente che vale anche nelle prossime sessioni.
