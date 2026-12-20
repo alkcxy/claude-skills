@@ -35,6 +35,7 @@ Le regole sotto nascono da bug concreti emersi solo in produzione o in review pe
   docker compose -f docker-compose.yml -f .worktrees/wt-override.yml up -d web
   ```
   Verificare con `docker inspect <container-web>` che il bind mount punta al worktree. A storia finita si torna alla root con `up -d` senza override.
+- **Più storie in parallelo sullo stesso progetto** (stack unico condiviso): un solo worktree può tenere il mount alla volta. Il mount va tenuto su chi **deve essere testato per primo**: la priorità la indica l'utente, altrimenti si deduce da segnali visibili (es. la PR più vicina a merge/release). Se non è indicata e non si vede alcuna priorità, si può scegliere anche a caso, ma **evitando che i lavori paralleli si contendano lo stack**: niente flip del mount a ogni giro di test — ci si alterna su finestre di tempo concordate tra le sessioni, oppure si chiede all'utente chi va per primo. Prima di ogni suite lunga verificare comunque il mount con `docker inspect <container-web>`: un'altra sessione può averlo flippato nel frattempo.
 
 ## Localizzare il codice con precisione (tool semantici)
 
