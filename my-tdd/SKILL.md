@@ -72,6 +72,15 @@ Esempio di formato accettabile:
 4. Atteso (side effect): record creato in tabella `bar` con `user_id = current_user.id`.
 ```
 
+## Fix di solo layout CSS: il test asserisce il proxy
+
+Quando la fix tocca solo classi CSS (es. utility flex/Bootstrap) e il DOM di test (jsdom) **non calcola il layout**, il test automatico non può verificare il risultato visivo. In quel caso:
+
+- il test asserisce la **classe come proxy** della fix (es. `classList.contains('flex-wrap')` sulla riga coinvolta), con match esatto per token, non per sottostringa;
+- il **titolo del test dice cosa asserisce davvero** (la presenza della classe), non promettendo una verifica di layout che jsdom non può fare;
+- la **verifica visiva resta manuale**: va dichiarata esplicitamente nel test plan della PR come passo da eseguire su dispositivo reale, e nel report finale va detto che non è stata eseguita se non lo è stata;
+- verifica che il test sia un vero regression test: senza la fix deve andare in rosso.
+
 ## Commenti: quasi sempre sono codice scritto male
 
 La R di red-green-**refactor** include togliere i commenti rendendoli superflui.
