@@ -1,6 +1,6 @@
 ---
 name: my-review
-description: Usare prima di considerare una storia/PR "done", quando si riepiloga lo stato al utente, quando si descrivono gli endpoint/funzionalità disponibili, e per la review avversativa con subagents specializzati (idiomaticità, duplicazioni, linter/convenzioni, copertura test). Forza la verifica manuale, l'allineamento tra descrizione e codice reale del branch, la documentazione dei workaround temporanei e un tono non paternalistico.
+description: Usare prima di considerare una storia/PR "done", quando si riepiloga lo stato al utente, quando si descrivono gli endpoint/funzionalità disponibili, e per la review avversativa con subagents specializzati (idiomaticità, duplicazioni, linter/convenzioni, copertura test, commenti). Forza la verifica manuale, l'allineamento tra descrizione e codice reale del branch, la documentazione dei workaround temporanei e un tono non paternalistico.
 ---
 
 # Review — chiudere una storia senza tradire la realtà
@@ -86,7 +86,7 @@ Se la storia è mergiata su `master`/`main` e serve una release, usa la skill `m
 # Review avversativa con subagents specializzati
 
 Quando l'utente chiede una "review avversativa" di una storia, PR o branch,
-prova a rompere il diff con quattro controlli paralleli fatti da subagents
+prova a rompere il diff con cinque controlli paralleli fatti da subagents
 dedicati. Non chiedere permessi intermedi: esegui e riporta.
 
 ## 1. Prepara il contesto
@@ -95,9 +95,9 @@ dedicati. Non chiedere permessi intermedi: esegui e riporta.
 - Salva il diff in uno file dello scratchpad, così ogni subagent lo legge dal path.
 - Leggi l'AGENTS.md del progetto e passa il path ai subagents: le convenzioni si leggono dal progetto, mai hardcoded.
 
-## 2. Spawna i quattro subagents in parallelo
+## 2. Spawna i cinque subagents in parallelo
 
-Usa `tools.agents` (via `run_typescript`) per lanciare 4 child agent in parallelo, poi `wait` per raccoglierli. Ogni child riceve: path del diff, path dell'AGENTS.md, il suo ruolo, e deve restituire un report in questo formato:
+Usa `tools.agents` (via `run_typescript`) per lanciare 5 child agent in parallelo, poi `wait` per raccoglierli. Ogni child riceve: path del diff, path dell'AGENTS.md, il suo ruolo, e deve restituire un report in questo formato:
 
 ```
 SEVERITY (blocker|major|minor|nit)
@@ -113,10 +113,11 @@ I ruoli:
 2. **duplication** — cerca duplicazioni introdotte o lasciate nel diff: logica ripetuta, copy-paste, codice che andrebbe estratto in metodo/componente/service. file:linea per ogni istanza.
 3. **linter-conventions** — esegui i linter del progetto nel suo ambiente reale (leggi AGENTS.md: di solito docker compose exec) e controlla le convenzioni del framework. Raccogli tutti i failure, non fermarti al primo.
 4. **test-coverage** — i test del diff coprono happy path E non-happy (status code, content-type, body di errore, side-effect) E cross-user sugli endpoint con dati per-utente? Ci sono test duplicati o che non asseriscono nulla di nuovo?
+5. **comments** — controlla i SOLI commenti introdotti dal diff, non quelli preesistenti non toccati. Estraili con `git diff <base>...HEAD | grep '^+' | grep '#'` (e l'equivalente con `//` per i sorgenti frontend) e giustifica ognuno. Segnala come finding quando: il blocco supera 3 righe (la preferenza è 1-2: il limite è un tetto, non un obiettivo); il commento racconta come era il codice prima o perché è stata fatta una scelta (la storia sta nel commit e nella PR, non nel codice); ripete quello che il nome del metodo, della costante o del test dice già; è un commento inline in un test che narra i passi invece di asserire; usa metafore in nomi di test o messaggi di asserzione; riferimenti a issue nel codice. La lingua dei commenti si legge dalle convenzioni del progetto (AGENTS.md), non si assume.
 
 ## 3. Sintetizza
 
-- Deduplica i 4 report (stesso finding da più agenti → tieni il più severo), ordina per severità.
+- Deduplica i 5 report (stesso finding da più agenti → tieni il più severo), ordina per severità.
 - Report unico: tabella severity | file:linea | problema | fix, poi verdetto: "PRONTA" oppure "N blocker, M major".
 - Se un subagent è bloccato (es. linter assente), dillo nel report.
 
