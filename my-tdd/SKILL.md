@@ -18,11 +18,17 @@ Le regole sotto nascono da bug concreti emersi solo in produzione o in review pe
 - **Derivati/aggregati solo dal backend (vincolo utente in memoria di progetto, non assunto):** il backend manda nel JSON i valori già calcolati; il frontend li mostra, non li ricalcola.
 - **No retest per edit non funzionali:** se una modifica tocca solo commenti, whitespace o formattazione (nessuna logica, import o flusso di controllo), non rieseguire la suite: basta il diff a video.
 
+## Worktree: sempre dentro `<root>/.worktrees/<story>`
+
+- I worktree si creano SEMPRE dentro il progetto, in `<root>/.worktrees/<story>` (es. `crac-cloud/.worktrees/28-autolight-status`). Mai directory sibling nel workspace né in /tmp: un worktree fuori dal progetto non eredita le convenzioni del repo e si perde di vista.
+- Prima di crearlo, verificare con `git status` che `.worktrees/` non compaia come untracked nel checkout principale. Se il repo non lo ignora, aggiungere `.worktrees/` a `.git/info/exclude` (modifica solo locale: nessuna modifica al repo senza branch + PR). Un worktree untracked dentro il checkout rischia di finire in un `git add -A` come copia intera del repo dentro un commit.
+- Dentro il container dello stack il worktree è `<mount>/.worktrees/<story>`: il mount si legge con `docker inspect`, non si assume.
+
 ## Ambiente docker: un solo stack, mai duplicati
 
 - Si usa sempre lo stack locale di default del progetto (quello che risponde a `docker ps`); non si creano **mai** stack compose extra (project name dedicati, porte alternative) per testare o servire un worktree. Quando l'utente dice "lo stack di test" intende quello locale.
-- Il comando compose (plugin o binario) e la struttura dei worktree si leggono dal progetto (AGENTS.md/README), non si assumono.
-- Il container monta la root del progetto in un path: si legge con `docker inspect <container-web> --format '{{range .Mounts}}{{if eq .Type "bind"}}{{.Destination}}{{end}}{{end}}'`, non si assume. Se il progetto usa worktree in `<root>/.worktrees/<story>`, dentro il container sono `<mount>/.worktrees/<story>`.
+- Il comando compose (plugin o binario) si legge dal progetto (AGENTS.md/README), non si assume.
+- Il container monta la root del progetto in un path: si legge con `docker inspect <container-web> --format '{{range .Mounts}}{{if eq .Type "bind"}}{{.Destination}}{{end}}{{end}}'`, non si assume.
 - Testare il worktree dentro lo stack attivo con il comando test del progetto, es.: `docker compose exec <svc> bash -c 'cd <mount>/.worktrees/<story> && <comando test del progetto>'`. Se il progetto monta `node_modules` (o equivalente) come volume condiviso, chiamare i binari da lì senza symlink.
 - **Il worktree in lavorazione va SEMPRE montato sullo stack attivo, appena inizia la storia** (subito dopo la sua creazione nello step 0 di my-plan), senza aspettare che l'utente lo chieda: così la UI della storia è visibile nel browser sul container attivo per tutta la durata del lavoro, non solo ai test. Tecnica: file override con il solo bind mount del servizio app sostituito dal path assoluto del worktree (i volumi named restano), poi `up -d <svc>`; es. per un progetto con root montata in `/bilancio`:
   ```bash
